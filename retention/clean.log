@@ -1,0 +1,160 @@
+Outputs in /tmp/tmp.Msg6dFmiQZ
+npm warn deprecated path-match@1.2.4: This package is archived and no longer maintained. For support, visit https://github.com/expressjs/express/discussions
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated npmlog@5.0.1: This package is no longer supported.
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated are-we-there-yet@2.0.0: This package is no longer supported.
+npm warn deprecated gauge@3.0.2: This package is no longer supported.
+npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+npm warn deprecated uuid@3.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 406 packages in 13s
+AssertionError: expected 100 to be less than or equal to 2
+
+> exa-mcp-server@3.7.0 ci
+> npm run format:check && npm run typecheck && npm run test
+
+
+> exa-mcp-server@3.7.0 format:check
+> prettier --check "**/*.{js,jsx,ts,tsx}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> exa-mcp-server@3.7.0 typecheck
+> tsc --noEmit -p tsconfig.test.json
+
+
+> exa-mcp-server@3.7.0 test
+> vitest run
+
+
+ RUN  v4.1.5 /tmp/tmp.Msg6dFmiQZ/after
+
+(node:298492) ExperimentalWarning: v8.queryObjects() is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  16 passed (16)
+      Tests  278 passed (278)
+   Start at  07:48:11
+   Duration  4.82s (transform 1.86s, setup 0ms, import 3.19s, tests 4.59s, environment 4ms)
+
+
+> exa-mcp-server@3.7.0 build
+> npm run build:stdio
+
+
+> exa-mcp-server@3.7.0 build:stdio
+> esbuild src/stdio-cli.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/stdio.cjs --banner:js="#!/usr/bin/env node" && chmod +x dist/stdio.cjs
+
+▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+
+    src/utils/agentSkill.ts:13:11:
+      13 │     typeof import.meta !== "undefined" && import.meta.url
+         ╵            ~~~~~~~~~~~
+
+  You need to set the output format to "esm" for "import.meta" to work correctly.
+
+▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+
+    src/utils/agentSkill.ts:13:42:
+      13 │     typeof import.meta !== "undefined" && import.meta.url
+         ╵                                           ~~~~~~~~~~~
+
+  You need to set the output format to "esm" for "import.meta" to work correctly.
+
+▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+
+    src/utils/agentSkill.ts:14:30:
+      14 │       ? dirname(fileURLToPath(import.meta.url))
+         ╵                               ~~~~~~~~~~~
+
+  You need to set the output format to "esm" for "import.meta" to work correctly.
+
+3 warnings
+
+  dist/stdio.cjs  1.2mb ⚠️
+
+⚡ Done in 167ms
+{"node":"v24.22.3","fixed":false,"mode":"stream","workers":8,"samples":16000,"live":16000,"cancels":0}
+{"node":"v24.22.3","fixed":false,"mode":"poll","workers":8,"samples":800,"live":800,"cancels":0}
+{"node":"v24.22.3","fixed":true,"mode":"stream","workers":8,"samples":16000,"live":0,"cancels":0}
+{"node":"v24.22.3","fixed":true,"mode":"poll","workers":8,"samples":800,"live":8,"cancels":0}
+[EXA-MCP-DEBUG] [agent_run-1798789701842-i7nmw] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789701842-i7nmw] [agent_run] Successfully completed request
+{"side":"before","pass":1,"node":"v24.22.3","n":1000,"size":256,"held":1546888,"after":1774264,"elapsed":41.119506,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789703643-ok2uy] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789703643-ok2uy] [agent_run] Successfully completed request
+{"side":"after","pass":1,"node":"v24.22.3","n":1000,"size":256,"held":281616,"after":1790968,"elapsed":34.924404000000095,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789705561-q7be4] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789705561-q7be4] [agent_run] Successfully completed request
+{"side":"before","pass":1,"node":"v24.22.3","n":10000,"size":256,"held":13379848,"after":1832656,"elapsed":269.3229349999999,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789707765-wdj67] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789707765-wdj67] [agent_run] Successfully completed request
+{"side":"after","pass":1,"node":"v24.22.3","n":10000,"size":256,"held":398336,"after":1876856,"elapsed":209.22295900000017,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789709928-vup0n] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789709928-vup0n] [agent_run] Successfully completed request
+{"side":"before","pass":1,"node":"v24.22.3","n":5000,"size":4096,"held":46080080,"after":1978952,"elapsed":487.0541969999997,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789712269-lfkmd] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789712269-lfkmd] [agent_run] Successfully completed request
+{"side":"after","pass":1,"node":"v24.22.3","n":5000,"size":4096,"held":574632,"after":1996560,"elapsed":358.28064100000006,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789714321-skhvb] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789714321-skhvb] [agent_run] Successfully completed request
+{"side":"before","pass":1,"node":"v24.22.3","n":10000,"size":4096,"held":91823952,"after":2008752,"elapsed":940.5275630000001,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789716942-6g4a4] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789716942-6g4a4] [agent_run] Successfully completed request
+{"side":"after","pass":1,"node":"v24.22.3","n":10000,"size":4096,"held":666592,"after":2039072,"elapsed":366.9140140000002,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789718678-2xjcc] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789718678-2xjcc] [agent_run] Successfully completed request
+{"side":"after","pass":2,"node":"v24.22.3","n":1000,"size":256,"held":298904,"after":1788472,"elapsed":15.521519000000126,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789720258-oy6mo] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789720258-oy6mo] [agent_run] Successfully completed request
+{"side":"before","pass":2,"node":"v24.22.3","n":1000,"size":256,"held":1552776,"after":1789576,"elapsed":14.78109500000005,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789721661-niyn6] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789721661-niyn6] [agent_run] Successfully completed request
+{"side":"after","pass":2,"node":"v24.22.3","n":10000,"size":256,"held":398600,"after":1878608,"elapsed":170.7763060000002,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789723583-lmbhs] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789723583-lmbhs] [agent_run] Successfully completed request
+{"side":"before","pass":2,"node":"v24.22.3","n":10000,"size":256,"held":13379848,"after":1876336,"elapsed":197.30727300000012,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789725503-weo6h] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789725503-weo6h] [agent_run] Successfully completed request
+{"side":"after","pass":2,"node":"v24.22.3","n":5000,"size":4096,"held":529328,"after":1982808,"elapsed":290.121478,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789727370-6fbri] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789727370-6fbri] [agent_run] Successfully completed request
+{"side":"before","pass":2,"node":"v24.22.3","n":5000,"size":4096,"held":46070976,"after":1977424,"elapsed":591.551287,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789729737-cuj2h] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789729737-cuj2h] [agent_run] Successfully completed request
+{"side":"after","pass":2,"node":"v24.22.3","n":10000,"size":4096,"held":658656,"after":2035424,"elapsed":534.695868,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789732068-kek8s] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789732068-kek8s] [agent_run] Successfully completed request
+{"side":"before","pass":2,"node":"v24.22.3","n":10000,"size":4096,"held":91854432,"after":2073632,"elapsed":1200.950513,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789735091-fdwvo] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789735091-fdwvo] [agent_run] Successfully completed request
+{"side":"before","pass":3,"node":"v24.22.3","n":1000,"size":256,"held":1549216,"after":1787576,"elapsed":14.70209100000011,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789736539-9e8a6] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789736539-9e8a6] [agent_run] Successfully completed request
+{"side":"after","pass":3,"node":"v24.22.3","n":1000,"size":256,"held":297392,"after":1817360,"elapsed":30.885627999999997,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789738277-kiii7] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789738277-kiii7] [agent_run] Successfully completed request
+{"side":"before","pass":3,"node":"v24.22.3","n":10000,"size":256,"held":13379824,"after":1831200,"elapsed":248.35897999999997,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789740314-2d6s6] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789740314-2d6s6] [agent_run] Successfully completed request
+{"side":"after","pass":3,"node":"v24.22.3","n":10000,"size":256,"held":398568,"after":1874912,"elapsed":165.13959599999998,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789742132-4avs9] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789742132-4avs9] [agent_run] Successfully completed request
+{"side":"before","pass":3,"node":"v24.22.3","n":5000,"size":4096,"held":46085232,"after":1981168,"elapsed":651.9882660000001,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789744562-lwh6i] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789744562-lwh6i] [agent_run] Successfully completed request
+{"side":"after","pass":3,"node":"v24.22.3","n":5000,"size":4096,"held":517328,"after":1973376,"elapsed":379.20954200000006,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789747085-5qek4] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789747085-5qek4] [agent_run] Successfully completed request
+{"side":"before","pass":3,"node":"v24.22.3","n":10000,"size":4096,"held":91835520,"after":2043920,"elapsed":1305.943448,"posts":1}
+[EXA-MCP-DEBUG] [agent_run-1798789750604-2exuk] [agent_run] Starting search for query: "streaming request"
+[EXA-MCP-DEBUG] [agent_run-1798789750604-2exuk] [agent_run] Successfully completed request
+{"side":"after","pass":3,"node":"v24.22.3","n":10000,"size":4096,"held":714648,"after":2057312,"elapsed":749.4774710000002,"posts":1}
+v24.22.3 events, text padding, median additional live heap in MiB before and after, reduction
+1000 256 1.477 0.284 80.80%
+5000 4096 43.945 0.505 98.85%
+10000 256 12.760 0.380 97.02%
+10000 4096 87.581 0.636 99.27%

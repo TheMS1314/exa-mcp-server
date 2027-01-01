@@ -1,0 +1,4 @@
+{"node":"v20.20.2","fixed":false,"mode":"stream","workers":8,"samples":16000,"live":16000,"cancels":0}
+{"node":"v20.20.2","fixed":false,"mode":"poll","workers":8,"samples":800,"live":800,"cancels":0}
+{"node":"v20.20.2","fixed":true,"mode":"stream","workers":8,"samples":16000,"live":8,"cancels":0}
+{"node":"v20.20.2","fixed":true,"mode":"poll","workers":8,"samples":800,"live":16,"cancels":0}

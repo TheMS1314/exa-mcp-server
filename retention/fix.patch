@@ -1,0 +1,192 @@
+diff --git a/src/tools/agentRun.ts b/src/tools/agentRun.ts
+index b32bd8c..d1e2d2c 100644
+--- a/src/tools/agentRun.ts
++++ b/src/tools/agentRun.ts
+@@ -225,22 +225,34 @@ export type RunOutcome = {
+   handoffReason?: HandoffReason;
+ };
+ 
+-function createInterrupt(
+-  signal: AbortSignal | undefined,
+-  windowMs: number,
+-): {
+-  promise: Promise<Interrupt>;
+-  cleanup: () => void;
+-} {
+-  let settled = false;
+-  let resolveInterrupt: (reason: Interrupt) => void = () => {};
+-  const promise = new Promise<Interrupt>((resolve) => {
+-    resolveInterrupt = (reason) => {
+-      if (settled) return;
+-      settled = true;
+-      resolve(reason);
+-    };
+-  });
++type WaitResult<T> = { kind: "value"; value: T } | { kind: "interrupt"; reason: Interrupt };
++
++function createInterrupt(signal: AbortSignal | undefined, windowMs: number) {
++  let reason: Interrupt | undefined;
++  let wake: ((reason: Interrupt) => void) | undefined;
++
++  const resolveInterrupt = (cause: Interrupt) => {
++    if (reason !== undefined) return;
++    reason = cause;
++    wake?.(cause);
++  };
++
++  // Reads are sequential. Racing each against one shared pending promise would
++  // retain every settled read (including its event) until the call ends.
++  async function race<T>(operation: Promise<T>): Promise<WaitResult<T>> {
++    const interrupted = new Promise<Interrupt>((resolve) => {
++      if (reason !== undefined) resolve(reason);
++      else wake = resolve;
++    });
++    try {
++      return await Promise.race([
++        operation.then((value) => ({ kind: "value" as const, value })),
++        interrupted.then((reason) => ({ kind: "interrupt" as const, reason })),
++      ]);
++    } finally {
++      wake = undefined;
++    }
++  }
+ 
+   const onAbort = () => resolveInterrupt("client_aborted");
+   const timer = setTimeout(() => resolveInterrupt("window_exceeded"), Math.max(windowMs, 1));
+@@ -252,25 +264,15 @@ function createInterrupt(
+   }
+ 
+   return {
+-    promise,
++    race,
+     cleanup: () => {
+-      settled = true;
++      wake = undefined;
+       clearTimeout(timer);
+       signal?.removeEventListener("abort", onAbort);
+     },
+   };
+ }
+ 
+-async function raceWithInterrupt<T>(
+-  operation: Promise<T>,
+-  interrupted: Promise<Interrupt>,
+-): Promise<{ kind: "value"; value: T } | { kind: "interrupt"; reason: Interrupt }> {
+-  return Promise.race([
+-    operation.then((value) => ({ kind: "value" as const, value })),
+-    interrupted.then((reason) => ({ kind: "interrupt" as const, reason })),
+-  ]);
+-}
+-
+ async function completesWithin(
+   operation: () => void | Promise<unknown>,
+   timeoutMs: number,
+@@ -391,7 +393,7 @@ export async function streamAgentRun(params: {
+ 
+   try {
+     const streamPromise = params.client.createStream(params.runInput);
+-    const created = await raceWithInterrupt(streamPromise, interrupt.promise);
++    const created = await interrupt.race(streamPromise);
+ 
+     if (created.kind === "interrupt") {
+       void streamPromise
+@@ -403,7 +405,7 @@ export async function streamAgentRun(params: {
+ 
+     iterator = created.value[Symbol.asyncIterator]();
+     while (true) {
+-      const next = await raceWithInterrupt(iterator.next(), interrupt.promise);
++      const next = await interrupt.race(iterator.next());
+       if (next.kind === "interrupt") {
+         if (next.reason === "client_aborted") return finish("client_aborted");
+         return finish(runId == null ? "unrecoverable_stream" : "running", "stream_window_exceeded");
+@@ -477,10 +479,7 @@ export async function pollAgentRun(params: {
+ 
+   try {
+     while (true) {
+-      const fetched = await raceWithInterrupt(
+-        params.client.getRun(params.runId),
+-        interrupt.promise,
+-      );
++      const fetched = await interrupt.race(params.client.getRun(params.runId));
+       if (fetched.kind === "interrupt") {
+         return finish(
+           "running",
+@@ -496,10 +495,7 @@ export async function pollAgentRun(params: {
+         return finish(run.status as "completed" | "failed" | "cancelled");
+       }
+ 
+-      const waited = await raceWithInterrupt(
+-        delay(params.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS),
+-        interrupt.promise,
+-      );
++      const waited = await interrupt.race(delay(params.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS));
+       if (waited.kind === "interrupt") {
+         return finish(
+           "running",
+diff --git a/tests/unit/tools/agentRun.test.ts b/tests/unit/tools/agentRun.test.ts
+index 4dc6fdb..c483dd6 100644
+--- a/tests/unit/tools/agentRun.test.ts
++++ b/tests/unit/tools/agentRun.test.ts
+@@ -1,3 +1,4 @@
++import * as v8 from "node:v8";
+ import { describe, expect, it, vi } from "vitest";
+ import { z } from "zod";
+ import { zodToJsonSchema } from "zod-to-json-schema";
+@@ -212,6 +213,57 @@ describe("formatProgressMessage", () => {
+ });
+ 
+ describe("streamAgentRun", () => {
++  it.skipIf(typeof v8.queryObjects !== "function")(
++    "releases consumed events before the stream finishes",
++    async () => {
++      // Count only this stream's payloads, independent of process-wide heap noise.
++      class Payload {
++        [key: string]: unknown;
++        text = "searching";
++        callId = "same";
++      }
++      let retained = -1;
++      async function* traces(): AsyncGenerator<AgentEvent> {
++        yield event("agent_run.created", { id: "agent_run_1" });
++        for (let i = 0; i < 100; i++) {
++          yield { event: "agent_run.search_trace", data: new Payload() };
++        }
++        await new Promise<void>((resolve) => setImmediate(resolve));
++        retained = v8.queryObjects(Payload, { format: "count" });
++        yield event("agent_run.completed", completedRun());
++      }
++
++      const outcome = await streamAgentRun({
++        client: { createStream: async () => traces(), getRun: vi.fn(), cancelRun: vi.fn() },
++        runInput: { query: "test", effort: "low" },
++      });
++      expect(outcome.status).toBe("completed");
++      expect(outcome.eventCount).toBe(102);
++      expect(retained).toBeGreaterThanOrEqual(0);
++      expect(retained).toBeLessThanOrEqual(2);
++    },
++  );
++
++  it("remembers an abort between reads and hands off the run", async () => {
++    const controller = new AbortController();
++    const cancelRun = vi.fn();
++    const outcome = await streamAgentRun({
++      client: {
++        createStream: async () =>
++          hangingStream([event("agent_run.created", { id: "agent_run_1" })]),
++        getRun: vi.fn(),
++        cancelRun,
++      },
++      runInput: { query: "test", effort: "low" },
++      signal: controller.signal,
++      onProgress: () => controller.abort(),
++      callWindowMs: 1000,
++    });
++    expect(outcome).toMatchObject({ status: "running", runId: "agent_run_1" });
++    expect(outcome.handoffReason).toBeUndefined();
++    expect(cancelRun).not.toHaveBeenCalled();
++  });
++
+   it("does not start a paid run when the request is already aborted", async () => {
+     const controller = new AbortController();
+     controller.abort();
